@@ -12,7 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.Locale;
 
-// هاذي الصفحة تعرض معلومات الخبير وتنفذ 3 أفعال بسهولة.
+// نعرض معلومات الخبير وننفذ 3 أفعال مرتبطة به.
 public class DetailActivity extends AppCompatActivity {
     private String nom;
     private double tarif;
@@ -28,7 +28,6 @@ public class DetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_detail);
 
-        // نجيب كل المعلومات المبعوثة من القائمة.
         Bundle extras=getIntent().getExtras();
         if (extras==null) {
             finish();
@@ -48,7 +47,6 @@ public class DetailActivity extends AppCompatActivity {
 
         afficherProfil(extras.getString("AB_EXPERT_SPECIALITE", ""), rang, total);
 
-        // كل زر ينادي دالة بسيطة مرتبطة بفعل واحد.
         Button btnAppeler=findViewById(R.id.btnAppeler);
         Button btnLocaliser=findViewById(R.id.btnLocaliser);
         Button btnDevis=findViewById(R.id.btnDevis);
@@ -58,7 +56,6 @@ public class DetailActivity extends AppCompatActivity {
         btnDevis.setOnClickListener(view -> demanderDevis());
     }
 
-    // نحبسو عرض المعلومات في دالة وحدها باش الكود يكون واضح.
     private void afficherProfil(String specialite, int rang, int total) {
         ImageView imgDetail=findViewById(R.id.imgDetail);
         TextView txtNomDetail=findViewById(R.id.txtNomDetail);
@@ -76,19 +73,23 @@ public class DetailActivity extends AppCompatActivity {
         txtSpec.setText(specialite);
         txtTarifDetail.setText(String.format(Locale.FRANCE, "Tarif : %.0f DT/h", tarif));
         txtDispoDetail.setText(disponible ? "Disponible actuellement" : "Indisponible actuellement");
-        txtTelDetail.setText("Telephone : +" + telephone);
+        txtTelDetail.setText("Telephone : " + getInternationalTelephone());
         txtEmailDetail.setText("Email : " + email);
         txtGpsDetail.setText(String.format(Locale.FRANCE, "GPS : %.4f, %.4f", latitude, longitude));
     }
 
-    // زر النداء يفتح واجهة الاتصال على رقم الخبير.
+    // Les numéros de l'application sont stockés sans le signe +.
+    private String getInternationalTelephone() {
+        String numero=telephone == null ? "" : telephone.trim();
+        return numero.startsWith("+") ? numero : "+" + numero;
+    }
+
     private void appelerExpert() {
         Intent intent=new Intent(Intent.ACTION_DIAL);
-        intent.setData(Uri.parse("tel:" + telephone));
+        intent.setData(Uri.fromParts("tel", getInternationalTelephone(), null));
         lancerIntent(intent);
     }
 
-    // زر الموقع يستعمل geo ويعاود https كان ما فماش تطبيق.
     private void localiserExpert() {
         Uri geoUri=Uri.parse(String.format(Locale.US,
                 "geo:%f,%f?q=%f,%f(%s)", latitude, longitude, latitude, longitude,
@@ -103,7 +104,6 @@ public class DetailActivity extends AppCompatActivity {
         lancerIntent(intent);
     }
 
-    // زر Devis يبعت للميل بالموضوع والجسم والتوقيع الجديد.
     private void demanderDevis() {
         String sujet="Demande de devis - " + nom;
         String corps="Bonjour " + nom + ",\n\n"
@@ -116,7 +116,6 @@ public class DetailActivity extends AppCompatActivity {
         lancerIntent(intent);
     }
 
-    // كل Intent يتفحص قبل التشغيل باش ما يصيرش crash.
     private void lancerIntent(Intent intent) {
         if (intent.resolveActivity(getPackageManager())!=null) {
             startActivity(intent);
@@ -126,4 +125,3 @@ public class DetailActivity extends AppCompatActivity {
         }
     }
 }
-
